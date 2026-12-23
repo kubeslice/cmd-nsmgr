@@ -5,6 +5,8 @@ import (
 
 	"github.com/spiffe/go-spiffe/v2/bundle/jwtbundle"
 	"github.com/spiffe/go-spiffe/v2/bundle/x509bundle"
+	"github.com/spiffe/go-spiffe/v2/exp/bundle/witbundle"
+	"github.com/spiffe/go-spiffe/v2/exp/svid/witsvid"
 	"github.com/spiffe/go-spiffe/v2/svid/jwtsvid"
 	"github.com/spiffe/go-spiffe/v2/svid/x509svid"
 )
@@ -71,6 +73,16 @@ func FetchJWTSVID(ctx context.Context, params jwtsvid.Params, options ...ClientO
 	return c.FetchJWTSVID(ctx, params)
 }
 
+// FetchJWTSVID fetches all JWT-SVIDs.
+func FetchJWTSVIDs(ctx context.Context, params jwtsvid.Params, options ...ClientOption) ([]*jwtsvid.SVID, error) {
+	c, err := New(ctx, options...)
+	if err != nil {
+		return nil, err
+	}
+	defer c.Close()
+	return c.FetchJWTSVIDs(ctx, params)
+}
+
 // FetchJWTBundles fetches the JWT bundles for JWT-SVID validation, keyed
 // by a SPIFFE ID of the trust domain to which they belong.
 func FetchJWTBundles(ctx context.Context, options ...ClientOption) (*jwtbundle.Set, error) {
@@ -92,6 +104,16 @@ func WatchJWTBundles(ctx context.Context, watcher JWTBundleWatcher, options ...C
 	return c.WatchJWTBundles(ctx, watcher)
 }
 
+// WatchX509Bundles watches for changes to the X.509 bundles.
+func WatchX509Bundles(ctx context.Context, watcher X509BundleWatcher, options ...ClientOption) error {
+	c, err := New(ctx, options...)
+	if err != nil {
+		return err
+	}
+	defer c.Close()
+	return c.WatchX509Bundles(ctx, watcher)
+}
+
 // ValidateJWTSVID validates the JWT-SVID token. The parsed and validated
 // JWT-SVID is returned.
 func ValidateJWTSVID(ctx context.Context, token, audience string, options ...ClientOption) (*jwtsvid.SVID, error) {
@@ -101,4 +123,40 @@ func ValidateJWTSVID(ctx context.Context, token, audience string, options ...Cli
 	}
 	defer c.Close()
 	return c.ValidateJWTSVID(ctx, token, audience)
+}
+
+// FetchWITSVID fetches the default WIT-SVID using a short-lived client.
+//
+// Experimental: subject to change.
+func FetchWITSVID(ctx context.Context, spiffeID string, options ...ClientOption) (*witsvid.SVID, error) {
+	c, err := New(ctx, options...)
+	if err != nil {
+		return nil, err
+	}
+	defer c.Close()
+	return c.FetchWITSVID(ctx, spiffeID)
+}
+
+// FetchWITSVIDs fetches all WIT-SVIDs using a short-lived client.
+//
+// Experimental: subject to change.
+func FetchWITSVIDs(ctx context.Context, spiffeID string, options ...ClientOption) ([]*witsvid.SVID, error) {
+	c, err := New(ctx, options...)
+	if err != nil {
+		return nil, err
+	}
+	defer c.Close()
+	return c.FetchWITSVIDs(ctx, spiffeID)
+}
+
+// FetchWITBundles fetches WIT bundles using a short-lived client.
+//
+// Experimental: subject to change.
+func FetchWITBundles(ctx context.Context, options ...ClientOption) (*witbundle.Set, error) {
+	c, err := New(ctx, options...)
+	if err != nil {
+		return nil, err
+	}
+	defer c.Close()
+	return c.FetchWITBundles(ctx)
 }
